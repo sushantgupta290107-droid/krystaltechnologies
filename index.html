@@ -50,6 +50,7 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <canvas id="world" aria-hidden="true"></canvas>
+  <div class="boot" aria-hidden="true"><img src="/assets/brand/logo-mark.webp" width="68" height="44" alt=""><i></i></div>
   <div class="tip" id="tip" aria-hidden="true"><span class="tip-label"></span><span class="tip-hint"></span></div>
 
   <header class="bar" id="bar">
@@ -58,13 +59,20 @@
       <span class="brand-name">Krystal<span> Technologies</span></span>
     </a>
     <nav class="links" id="menu" aria-label="Main">
-      <a href="#stabilizer">Stabilizers</a>
-      <a href="#ups">UPS</a>
-      <a href="#batteries">Batteries</a>
-      <a href="#solar">Solar</a>
-      <a href="#panels">Panels</a>
-      <a href="#service">Service</a>
-      <a href="#contact">Contact</a>
+      <a href="#stabilizer">Stabilizers<small>5 to 2000 kVA</small></a>
+      <a href="#ups">UPS<small>1 to 500 kVA</small></a>
+      <a href="#batteries">Batteries<small>7 to 200 Ah</small></a>
+      <a href="#solar">Solar<small>On grid, off grid, hybrid</small></a>
+      <a href="#panels">Panels<small>MCC, PCC, APFC, AMF, VFD</small></a>
+      <a href="#service">Service<small>AMC, any make</small></a>
+      <a href="#contact">Contact<small>Quote, call, visit</small></a>
+      <div class="links-more">
+        <a href="#size">Size a UPS</a>
+        <a href="#sites">Where we work</a>
+        <a href="#about">About</a>
+        <a href="#docs">Brochures</a>
+        <a href="#faq">Questions</a>
+      </div>
       <label class="lang lang-menu">
         <span>Language</span>
         <select data-lang>
@@ -82,6 +90,10 @@
           <option value="ur">اردو</option>
         </select>
       </label>
+      <div class="menu-foot">
+        <a class="btn primary" href="tel:+919815023846">Call +91 98150 23846</a>
+        <a class="btn" href="https://wa.me/919815023846?text=Hi%20Krystal%20Technologies!%20I%20visited%20your%20website.%20Please%20send%20me%20a%20quote." target="_blank" rel="noopener">WhatsApp</a>
+      </div>
     </nav>
     <div class="bar-end">
       <label class="lang lang-bar">
@@ -117,6 +129,7 @@
         </div>
         <p class="hint" id="hint">The floor behind this page is wired. Move across it to wake the lines, click it to send a surge, drag to turn the view.</p>
       </div>
+      <button class="coach" id="coach" type="button" hidden><i aria-hidden="true"></i>Tap the floor</button>
     </section>
 
     <section id="grid" class="scene" data-shot="grid" aria-labelledby="grid-title">
@@ -182,6 +195,7 @@
         <div class="result" id="size-result" aria-live="polite">
           <p class="result-main"><span id="r-kva">3 kVA</span> <span id="r-kind">single-phase online UPS</span></p>
           <p class="result-sub"><span id="r-bat">8 batteries, 12 V 65 Ah</span>. <span id="r-load">Load about 1,800 W.</span></p>
+          <div class="bank" id="r-bank" aria-hidden="true"></div>
           <p class="result-world" id="r-world">The UPS screen and the battery bank in the view show this size.</p>
         </div>
         <div class="actions">

@@ -57,6 +57,11 @@ export class World {
     this.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     this._hit = new THREE.Vector3();
     this._v2 = new THREE.Vector2();
+    /** on stacked pages: () => { frac }, how much world shows between the sheets this frame */
+    this.viewFn = null;
+    /** on stacked pages: (i) => { cy, frac }, the gap that section i's subject is framed in */
+    this.fitFn = null;
+    this.hidden = false;
   }
 
   async init() {
@@ -157,6 +162,19 @@ export class World {
 
   snap() {
     this.story = this.reduced ? Math.round(this.storyTarget) : this.storyTarget;
+  }
+
+  /** where the world can be seen between the page's sheets (stacked layouts) */
+  setView(view, fit) {
+    this.viewFn = view;
+    this.fitFn = fit;
+  }
+
+  /** send a surge out from the middle of the current shot */
+  pulse() {
+    if (this.reduced || !this._p.target) return;
+    const t = this._p.target;
+    this.floor.surge(t.x, t.z, clamp(this._p.dist * 0.12, 1.2, 14), this.time);
   }
 
   onHover(fn) {
@@ -340,7 +358,24 @@ export class World {
     const st = clamp(this.story, 0, n);
     const i = Math.min(n - 1, Math.floor(st));
     const tall = this.stacked;
-    const P = blend(resolve(this.shots[i], aspect, this._a, tall), resolve(this.shots[i + 1], aspect, this._b, tall), st - i, this._p);
+    // on a stacked page each subject is framed in the gap above its section's sheet and holds
+    // still there while it is read; on the move between sections the camera frames the stretch
+    // of world that is actually showing, so the next subject is seen arriving
+    const view = tall && this.viewFn ? this.viewFn() : null;
+    const fit = tall && this.fitFn ? this.fitFn : null;
+    let fa = fit && fit(i), fb = fit && fit(i + 1);
+    const kb = st - i;
+    if (fa && fb && view && view.frac > 0 && kb > 0 && kb < 1) {
+      const ks = kb * kb * (3 - 2 * kb);
+      const m = smooth(0, 0.3, kb) * (1 - smooth(0.8, 1, kb));
+      const v = this._v || (this._v = { cy: 0, frac: 0 });
+      v.cy = fa.cy + (fb.cy - fa.cy) * ks;
+      v.frac = fa.frac + (fb.frac - fa.frac) * ks;
+      v.cy += (view.cy - v.cy) * m;
+      v.frac += (view.frac - v.frac) * m;
+      fa = fb = v;
+    }
+    const P = blend(resolve(this.shots[i], aspect, this._a, tall, fa), resolve(this.shots[i + 1], aspect, this._b, tall, fb), kb, this._p, tall ? aspect : 0);
 
     const fine = this.pointer.fine && !this.reduced && this.pointer.active;
     const k = 1 - Math.exp(-dt * 2.2);
@@ -409,6 +444,9 @@ export class World {
     else if (this._wasBackup) this._paintBatteries(1);
     this._wasBackup = !this.mains;
 
+    // nothing to draw while a sheet covers the whole screen
+    this.hidden = !!view && view.frac <= 0;
+    if (this.hidden) return;
     this.renderer.render(this.scene, this.camera);
   }
 }

@@ -129,7 +129,7 @@ export function batteryRack() {
   }
   g.add(label);
   // a status light under each label: lit when that battery is part of the sized bank
-  const status = new THREE.InstancedMesh(bx(0.15, 0.008, 0.004), new THREE.MeshBasicMaterial({ toneMapped: false }), n);
+  const status = new THREE.InstancedMesh(bx(0.15, 0.014, 0.004), new THREE.MeshBasicMaterial({ toneMapped: false }), n);
   const off = new THREE.Color('#3a3f52');
   for (let i = 0; i < n; i++) {
     const p = at(i);

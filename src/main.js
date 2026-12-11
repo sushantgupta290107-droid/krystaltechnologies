@@ -8,6 +8,8 @@ import { initContact } from './ui/contact.js';
 import { initLang } from './ui/lang.js';
 import { initMains, initSites } from './ui/scene.js';
 import { initStage } from './ui/stage.js';
+import { isStacked } from './mode.js';
+import { buzz } from './ui/buzz.js';
 
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,6 +41,7 @@ const sites = initSites((id) => {
   wanted.focus = id;
   world?.focusSite(id);
 });
+const coach = initCoach();
 const stage = initStage(() => world, {
   onPick(hit) {
     if (hit.kind === 'site') sites.select(hit.site);
@@ -46,11 +49,48 @@ const stage = initStage(() => world, {
     const el = document.getElementById(SECTION_FOR[hit.key] || '');
     el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   },
+  inGap: (y) => story.inGap(y),
+  onSurge: () => coach.done(),
 });
 
 if (matchMedia('(pointer: coarse)').matches) {
   const hint = document.getElementById('hint');
   if (hint) hint.textContent = 'The floor behind this page is wired. Tap it to send a surge, tap a machine to read about it, or drag sideways to turn the view.';
+}
+
+/** On a phone, a small pointer in the opening gap says the floor can be touched. It goes
+    for good once the visitor has sent a surge, from it or from the floor. */
+function initCoach() {
+  const el = document.getElementById('coach');
+  const KEY = 'kt-coach-done';
+  let gone = false;
+  try {
+    gone = sessionStorage.getItem(KEY) === '1';
+  } catch {
+    /* private mode */
+  }
+  const done = () => {
+    if (!el || gone) return;
+    gone = true;
+    try {
+      sessionStorage.setItem(KEY, '1');
+    } catch {
+      /* private mode */
+    }
+    el.classList.add('is-gone');
+    setTimeout(() => (el.hidden = true), 450);
+  };
+  el?.addEventListener('click', () => {
+    world?.pulse();
+    buzz(10);
+    done();
+  });
+  return {
+    done,
+    show() {
+      if (el && !gone && isStacked()) el.hidden = false;
+    },
+  };
 }
 
 /** each section's words come in as they reach the screen */
@@ -80,6 +120,7 @@ async function boot() {
     const w = new World(canvas, { quality, reduced });
     await w.init();
     w.setShots(story.names);
+    w.setView(story.view, story.fit);
     w.setStory(story.t);
     w.snap();
     if (wanted.sizing) w.setSizing(wanted.sizing);
@@ -92,6 +133,7 @@ async function boot() {
     requestAnimationFrame(() => requestAnimationFrame(() => canvas.classList.add('is-ready')));
     root.classList.add('has-world');
     root.dataset.quality = quality;
+    setTimeout(() => coach.show(), 1600);
 
     let queued = false;
     window.addEventListener('resize', () => {

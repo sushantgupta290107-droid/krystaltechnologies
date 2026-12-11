@@ -26,7 +26,9 @@ export function initSizer(onResult) {
     load: document.getElementById('r-load'),
     world: document.getElementById('r-world'),
     send: document.getElementById('size-send'),
+    bank: document.getElementById('r-bank'),
   };
+  const bank = drawBank(out.bank);
   const read = (name) => {
     const el = form.elements[name];
     const v = parseFloat(el.value);
@@ -43,6 +45,7 @@ export function initSizer(onResult) {
       out.bat.textContent = 'Enter at least one computer, server, air conditioner or some watts';
       out.load.textContent = '';
       out.send.setAttribute('aria-disabled', 'true');
+      bank(0);
       return;
     }
     out.send.removeAttribute('aria-disabled');
@@ -52,6 +55,7 @@ export function initSizer(onResult) {
       ? `${r.batteries} batteries, 12 V ${r.ah} Ah, in ${r.strings} parallel strings of ${r.perString}`
       : `${r.batteries} batteries, 12 V ${r.ah} Ah`;
     out.load.textContent = `Load about ${fmt(r.watts)} W for ${r.hours} ${r.hours === 1 ? 'hour' : 'hours'}.`;
+    bank(r.batteries);
     out.world.textContent = r.batteries > 40
       ? 'The bank in the view lights 40 of them; the UPS screen shows the size.'
       : 'The UPS screen and the battery bank in the view now show this size.';
@@ -73,4 +77,33 @@ export function initSizer(onResult) {
     if (out.send.getAttribute('aria-disabled') === 'true') e.preventDefault();
   });
   update();
+}
+
+/** One cell per battery in the bank; cells that a change adds come in one after another. */
+const MAX_CELLS = 120;
+function drawBank(el) {
+  if (!el) return () => {};
+  let shown = 0;
+  const more = document.createElement('b');
+  return (n) => {
+    const want = Math.min(n, MAX_CELLS);
+    more.remove();
+    if (want > shown) {
+      const frag = document.createDocumentFragment();
+      for (let i = shown; i < want; i++) {
+        const c = document.createElement('i');
+        c.className = 'is-new';
+        c.style.setProperty('--d', String(Math.min(i - shown, 40)));
+        frag.append(c);
+      }
+      el.append(frag);
+    } else {
+      while (el.childElementCount > want) el.lastElementChild.remove();
+    }
+    shown = want;
+    if (n > MAX_CELLS) {
+      more.textContent = `+${n - MAX_CELLS}`;
+      el.append(more);
+    }
+  };
 }
